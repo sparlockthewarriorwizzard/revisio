@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ project.name }} – Revision Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<!-- Client-specific header (no designer nav) -->
+<div class="client-header">
+  <div class="logo">revisio.</div>
+  <h1>{{ project.name }}</h1>
+  <p>Client revision portal for <strong>{{ project.client_name }}</strong></p>
+</div>
+
+{% if get_flashed_messages() %}
+<div style="max-width: 640px; margin: 16px auto; padding: 0 24px;">
+  {% for category, msg in get_flashed_messages(with_categories=True) %}
+    <div class="alert alert-{{ category }}">{{ msg }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="container-sm" style="padding: 32px 24px 60px;">
+
+  <!-- Revision meter -->
+  {% set pct = [(project.revision_count / project.revision_limit * 100)|int, 100]|min %}
+  {% set color = 'ok' if pct < 70 else ('warn' if pct < 100 else 'over') %}
+
+  <div class="revision-meter">
+    <div class="revision-meter-header">
+      <span class="label">Revisions included in your package</span>
+      <span class="count {{ color }}">{{ project.revision_count }} / {{ project.revision_limit }} used</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill {{ color }}" style="width: {{ pct }}%"></div>
+    </div>
+    <p class="text-sm" style="margin-top: 8px; color: {{ 'var(--danger)' if project.is_limit_reached else 'var(--muted)' }}">
+      {% if project.is_limit_reached %}
+        All {{ project.revision_limit }} included revision rounds have been used.
+        {% if project.extra_revision_price > 0 %}
+          Additional revisions are available at ${{ project.extra_revision_price|int }} per round.
+        {% endif %}
+      {% else %}
+        You have {{ project.revisions_remaining }} revision round{{ 's' if project.revisions_remaining != 1 }} remaining.
+      {% endif %}
+    </p>
+  </div>
+
+  {% if project.status == 'complete' %}
+  <!-- Project complete -->
+  <div class="card text-center" style="padding: 48px 24px;">
+    <div style="font-size: 48px; margin-bottom: 16px;">🎉</div>
+    <h2>Project Complete</h2>
+    <p class="text-muted mt-4">This project has been marked complete by your designer. No further revisions can be submitted.</p>
+    <p class="text-muted mt-4 text-sm">Have questions? Reach out to your designer directly.</p>
+  </div>
+
+  {% else %}
+
+  {% if project.is_limit_reached and project.extra_revision_price > 0 %}
+  <!-- Limit reached warning -->
+  <div class="limit-warning">
+    <h3>⚠️ Revision limit reached</h3>
+    <p>You've used all {{ project.revision_limit }} included revision rounds.
+      Submitting additional feedback will be treated as an extra revision
+      billed at <strong>${{ project.extra_revision_price|int }}</strong> per round.</p>
+  </div>
+  {% endif %}
+
+  <!-- Submission form -->
+  <div class="card">
+    <h2 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 4px;">
+      Submit Revision Round #{{ project.revision_count + 1 }}
+      {% if project.is_limit_reached %}<span class="badge badge-extra" style="font-size:11px; vertical-align:middle;">Extra</span>{% endif %}
+    </h2>
+    <p class="text-sm text-muted" style="margin-bottom: 20px;">
+      Describe your changes clearly. Once submitted, your designer will be notified.
+    </p>
+
+    <form method="post" action="{{ url_for('submit_revision', token=project.token) }}" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="form-group">
+        <label for="feedback">Your feedback &amp; revision requests</label>
+        <textarea name="feedback" id="feedback" placeholder="Please change the heading font to something bolder. Also adjust the hero section spacing — it feels too tight on mobile. The CTA button color should match the brand blue (#0066FF) instead of the current purple." required minlength="10">{{ form.feedback.data or '' }}</textarea>
+        <div class="form-hint">Be as specific as possible — clear feedback means faster turnaround.</div>
+        {% for e in form.feedback.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">
+        Submit revision request →
+      </button>
+    </form>
+  </div>
+
+  {% endif %}
+
+  <!-- Previous revisions -->
+  {% if project.revisions %}
+  <h2 style="font-size: 1rem; font-weight: 700; margin: 32px 0 16px;">Previous revision rounds</h2>
+  {% for rev in project.revisions|reverse %}
+  <div class="revision-item">
+    <div class="revision-item-header">
+      <span class="revision-number">Round #{{ rev.round_number }}</span>
+      <div class="flex gap-2 items-center">
+        {% if rev.is_extra %}<span class="badge badge-extra">Extra</span>{% endif %}
+        <span class="badge badge-{{ rev.status.replace('_', '-') }}">{{ rev.status.replace('_', ' ') }}</span>
+        <span class="text-sm text-muted">{{ rev.created_at.strftime('%b %d') }}</span>
+      </div>
+    </div>
+    <p class="revision-feedback">{{ rev.feedback }}</p>
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  {% if project.description %}
+  <div class="card mt-8" style="background: var(--bg);">
+    <h3 style="font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing:.05em; color: var(--muted); margin-bottom: 8px;">Project Scope</h3>
+    <p class="text-sm">{{ project.description }}</p>
+  </div>
+  {% endif %}
+
+</div>
+
+<footer class="footer">
+  Powered by <a href="/">revisio.</a> — Smart revision tracking for designers.
+</footer>
+</body>
+</html>

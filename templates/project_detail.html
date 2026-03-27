@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}{{ project.name }} – Revisio{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <div class="flex justify-between items-center">
+      <div>
+        <h1>{{ project.name }}</h1>
+        <p>Client: <strong>{{ project.client_name }}</strong> · {{ project.client_email }}</p>
+      </div>
+      <div class="flex gap-2">
+        <span class="badge badge-{{ project.status }}">{{ project.status }}</span>
+        {% if project.status == 'active' %}
+        <form method="post" action="{{ url_for('mark_project_complete', project_id=project.id) }}" style="display:inline;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-success btn-sm">✓ Mark Complete</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container" style="padding-bottom: 60px;">
+  <div style="display: grid; grid-template-columns: 1fr 340px; gap: 24px;">
+
+    <!-- Left column: Revisions -->
+    <div>
+      <!-- Revision meter -->
+      {% set pct = [(project.revision_count / project.revision_limit * 100)|int, 100]|min %}
+      {% set color = 'ok' if pct < 70 else ('warn' if pct < 100 else 'over') %}
+
+      <div class="revision-meter">
+        <div class="revision-meter-header">
+          <span class="label">Revisions used</span>
+          <span class="count {{ color }}">{{ project.revision_count }} / {{ project.revision_limit }}</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill {{ color }}" style="width: {{ pct }}%"></div>
+        </div>
+        {% if project.is_limit_reached %}
+        <p class="text-sm" style="color: var(--danger); margin-top: 8px;">
+          ⚠️ Revision limit reached. Any new submissions are flagged as extra
+          (${{ project.extra_revision_price|int }} each).
+        </p>
+        {% else %}
+        <p class="text-sm text-muted" style="margin-top: 8px;">
+          {{ project.revisions_remaining }} round{{ 's' if project.revisions_remaining != 1 }} remaining.
+        </p>
+        {% endif %}
+      </div>
+
+      <!-- Revision history -->
+      <h2 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 16px;">Revision History</h2>
+
+      {% if project.revisions %}
+        {% for rev in project.revisions|reverse %}
+        <div class="revision-item">
+          <div class="revision-item-header">
+            <span class="revision-number">Round #{{ rev.round_number }}</span>
+            <div class="flex gap-2 items-center">
+              {% if rev.is_extra %}<span class="badge badge-extra">Extra</span>{% endif %}
+              <span class="badge badge-{{ rev.status.replace('_', '-') }}">{{ rev.status.replace('_', ' ') }}</span>
+              <span class="text-sm text-muted">{{ rev.created_at.strftime('%b %d, %Y') }}</span>
+            </div>
+          </div>
+          <p class="revision-feedback">{{ rev.feedback }}</p>
+
+          {% if rev.status != 'complete' %}
+          <form method="post" action="{{ url_for('update_revision_status', project_id=project.id) }}"
+                style="margin-top: 12px; display: flex; gap: 8px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="revision_id" value="{{ rev.id }}">
+            {% if rev.status == 'pending' %}
+              <button name="status" value="in_progress" class="btn btn-outline btn-sm">Mark In Progress</button>
+            {% endif %}
+            <button name="status" value="complete" class="btn btn-success btn-sm">Mark Complete</button>
+          </form>
+          {% endif %}
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="card text-center" style="padding: 40px;">
+          <p class="text-muted">No revisions submitted yet. Share the client link to get started.</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Right column: Info + Client link -->
+    <div>
+      <div class="card mb-6">
+        <h3 style="font-size: 0.9rem; font-weight: 700; margin-bottom: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted);">Client Portal Link</h3>
+        <p class="text-sm text-muted" style="margin-bottom: 12px;">Share this link with {{ project.client_name }} so they can submit revision requests.</p>
+        <div style="background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 12px; word-break: break-all; font-family: monospace; margin-bottom: 12px;">
+          {{ project.client_url }}
+        </div>
+        <button onclick="navigator.clipboard.writeText('{{ project.client_url }}').then(()=>this.textContent='✓ Copied!')"
+                class="btn btn-outline btn-sm" style="width:100%; justify-content:center;">
+          📋 Copy link
+        </button>
+        <a href="{{ project.client_url }}" target="_blank" class="btn btn-ghost btn-sm" style="width:100%; justify-content:center; margin-top:6px;">
+          Preview portal →
+        </a>
+      </div>
+
+      <div class="card mb-6">
+        <h3 style="font-size: 0.9rem; font-weight: 700; margin-bottom: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted);">Project Details</h3>
+        <div class="text-sm" style="display: flex; flex-direction: column; gap: 8px;">
+          <div><span class="text-muted">Revision limit:</span> <strong>{{ project.revision_limit }} rounds</strong></div>
+          <div><span class="text-muted">Extra revision price:</span> <strong>${{ project.extra_revision_price|int }}</strong></div>
+          {% if project.description %}
+          <div><span class="text-muted">Description:</span><br>{{ project.description }}</div>
+          {% endif %}
+          <div><span class="text-muted">Created:</span> {{ project.created_at.strftime('%B %d, %Y') }}</div>
+        </div>
+      </div>
+
+      <a href="{{ url_for('dashboard') }}" class="btn btn-ghost btn-sm">← Back to dashboard</a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

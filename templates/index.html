@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}Revisio – Stop Design Scope Creep{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">Built for designers & developers</div>
+  <h1>Stop losing money to<br><em>endless revision requests</em></h1>
+  <p>Revisio tracks client revision rounds, enforces limits automatically, and charges for extras — so you can focus on the work, not the admin.</p>
+  <div class="hero-cta">
+    <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">Start free →</a>
+    <a href="#how-it-works" class="btn btn-outline btn-lg">See how it works</a>
+  </div>
+</section>
+
+<!-- SOCIAL PROOF -->
+<div style="background: var(--white); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 20px 24px; text-align: center;">
+  <p class="text-muted text-sm">💬 &ldquo;I've probably lost $10k this year just from forgotten scope creep. This would have saved my sanity.&rdquo; — Freelance UI Designer, Reddit r/freelance</p>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="features" id="how-it-works">
+  <div class="container">
+    <h2 class="section-title">How it works</h2>
+    <p class="section-sub">Set up a project in under a minute. Share a link. Revisions track themselves.</p>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="feature-icon">📋</div>
+        <h3>1. Create a project</h3>
+        <p>Enter your client's name, set how many revision rounds are included (e.g. 3), and optionally set a price for extra rounds.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔗</div>
+        <h3>2. Share a client link</h3>
+        <p>Revisio generates a unique portal URL. Send it to your client via email, Slack, or wherever you communicate.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h3>3. Revisions tracked automatically</h3>
+        <p>Clients submit feedback through the portal. A visible counter shows how many rounds remain — no more "just one more small change".</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🚨</div>
+        <h3>4. Limit reached — automatically flagged</h3>
+        <p>When the limit hits, you get notified and the client sees a clear message that extra revisions are available at your set price.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section style="background: var(--white); padding: 80px 0;">
+  <div class="container">
+    <h2 class="section-title">Everything you need, nothing you don't</h2>
+    <p class="section-sub">Simple, focused tools to protect your time and income.</p>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="feature-icon">✅</div>
+        <h3>Revision counter</h3>
+        <p>A clear, visual progress bar shows clients how many rounds remain. Transparency prevents arguments.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔔</div>
+        <h3>Email notifications</h3>
+        <p>Get notified the moment a client submits feedback. Know immediately when limits are reached.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💰</div>
+        <h3>Extra revision pricing</h3>
+        <p>Set a per-revision price. Clients who go over are shown the fee automatically — no awkward conversations.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🗂️</div>
+        <h3>Project dashboard</h3>
+        <p>See all your active projects, revision status, and client history in one clean view.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🤝</div>
+        <h3>Client portal</h3>
+        <p>No logins for clients. Just a simple link where they submit feedback and see revision counts clearly.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📱</div>
+        <h3>Works on any device</h3>
+        <p>Fully responsive. Clients can submit feedback from their phone, tablet, or desktop.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="container">
+    <h2 class="section-title">Simple, fair pricing</h2>
+    <p class="section-sub">One plan. No hidden fees. Cancel anytime.</p>
+    <div class="price-card">
+      <div class="price-label">Pro</div>
+      <div class="price-amount">$19 <small>/month</small></div>
+      <p class="price-desc">Everything you need to run your freelance business professionally.</p>
+      <ul class="price-features">
+        <li>Unlimited projects</li>
+        <li>Unlimited revision tracking</li>
+        <li>Email notifications</li>
+        <li>Client portal (no login required)</li>
+        <li>Extra revision pricing & flagging</li>
+        <li>Project status dashboard</li>
+        <li>Cancel anytime</li>
+      </ul>
+      <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg" style="width:100%; justify-content:center;">
+        Start 14-day free trial →
+      </a>
+      <p class="text-sm text-muted text-center mt-4">No credit card required to start.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIAL / PAIN POINTS -->
+<section style="padding: 80px 24px; background: var(--bg);">
+  <div class="container-sm">
+    <h2 class="section-title">Sound familiar?</h2>
+    <p class="section-sub">Real things freelancers say every week.</p>
+
+    <div style="display:flex; flex-direction:column; gap:16px;">
+      {% for quote in [
+        ("😤", "The client just submitted their 7th round of revisions. I quoted for 2.", "UI Designer"),
+        ("💸", "I lost track of how many rounds we'd done. Now they think unlimited is included.", "Web Developer"),
+        ("😩", "I feel terrible charging extra because I never set it up in the contract properly.", "Brand Designer"),
+        ("🕐", "I've spent 3 hours this month just sending 'that was a revision' emails.", "Freelance Dev")
+      ] %}
+      <div class="card" style="display:flex; gap:16px; align-items:flex-start;">
+        <span style="font-size:24px;">{{ quote[0] }}</span>
+        <div>
+          <p style="font-size:0.95rem;">&ldquo;{{ quote[1] }}&rdquo;</p>
+          <p class="text-sm text-muted mt-4">— {{ quote[2] }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- WAITLIST / CTA -->
+<section class="waitlist-section" id="waitlist">
+  <h2>Join the waitlist</h2>
+  <p>Be first to know when we launch. No spam, ever.</p>
+  <form class="waitlist-form" action="{{ url_for('waitlist') }}" method="post">
+    {{ form.hidden_tag() }}
+    <input type="text" name="name" placeholder="Your name" required>
+    <input type="email" name="email" placeholder="Your email" required>
+    <button type="submit" class="btn btn-primary">Join →</button>
+  </form>
+  <p class="text-sm text-muted" style="margin-top:16px;">Or <a href="{{ url_for('register') }}">create an account now</a> and start tracking revisions today.</p>
+</section>
+
+{% endblock %}

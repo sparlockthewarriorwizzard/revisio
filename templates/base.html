@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Revisio – Design Revision Tracking{% endblock %}</title>
+  <meta name="description" content="Track client revision rounds, enforce limits, and stop scope creep automatically. Built for freelance designers and developers.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+{% block navbar %}
+<nav class="nav">
+  <a href="{{ url_for('index') }}" class="nav-brand">revisio<span>.</span></a>
+  <div class="nav-links">
+    {% if current_user.is_authenticated %}
+      <a href="{{ url_for('dashboard') }}" class="btn btn-ghost btn-sm">Dashboard</a>
+      <a href="{{ url_for('new_project') }}" class="btn btn-primary btn-sm">+ New Project</a>
+      <a href="{{ url_for('logout') }}" class="btn btn-ghost btn-sm">Log out</a>
+    {% else %}
+      <a href="{{ url_for('login') }}" class="btn btn-outline btn-sm">Log in</a>
+      <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">Start free</a>
+    {% endif %}
+  </div>
+</nav>
+{% endblock %}
+
+{% if get_flashed_messages() %}
+<div class="container alerts">
+  {% for category, msg in get_flashed_messages(with_categories=True) %}
+    <div class="alert alert-{{ category }}">{{ msg }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% block content %}{% endblock %}
+
+<footer class="footer">
+  <strong>revisio</strong> — Stop scope creep before it starts.<br>
+  <span class="text-sm">© 2026 Revisio · <a href="mailto:hello@revisio.app">hello@revisio.app</a></span>
+</footer>
+
+</body>
+</html>

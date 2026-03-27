@@ -1,0 +1,10 @@
+flask==3.0.3
+flask-sqlalchemy==3.1.1
+flask-login==0.6.3
+flask-mail==0.10.0
+flask-wtf==1.2.1
+wtforms==3.1.2
+werkzeug==3.0.3
+python-dotenv==1.0.1
+itsdangerous==2.2.0
+gunicorn==22.0.0

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Create Account – Revisio{% endblock %}
+
+{% block content %}
+<div class="container-sm" style="padding-top: 60px; padding-bottom: 60px;">
+  <div class="text-center mb-6">
+    <h1 style="font-size:1.6rem; font-weight:800;">Create your free account</h1>
+    <p class="text-muted">Start tracking revisions in minutes. No credit card required.</p>
+  </div>
+
+  <div class="card">
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+
+      <div class="form-group">
+        {{ form.name.label }}
+        {{ form.name(placeholder="Jane Smith") }}
+        {% for e in form.name.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+      </div>
+
+      <div class="form-group">
+        {{ form.email.label }}
+        {{ form.email(placeholder="jane@studio.com") }}
+        {% for e in form.email.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+      </div>
+
+      <div class="form-group">
+        {{ form.password.label }}
+        {{ form.password(placeholder="At least 8 characters") }}
+        {% for e in form.password.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+      </div>
+
+      <div class="form-group">
+        {{ form.confirm.label }}
+        {{ form.confirm(placeholder="Repeat password") }}
+        {% for e in form.confirm.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Create account →</button>
+    </form>
+  </div>
+
+  <p class="text-center text-sm text-muted mt-4">
+    Already have an account? <a href="{{ url_for('login') }}">Log in</a>
+  </p>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}New Project – Revisio{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1>Create New Project</h1>
+    <p>Set up a revision-tracked project for your client.</p>
+  </div>
+</div>
+
+<div class="container-sm" style="padding-bottom: 60px;">
+  <div class="card">
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+
+      <div class="form-group">
+        {{ form.name.label }}
+        {{ form.name(placeholder="Homepage Redesign") }}
+        {% for e in form.name.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+      </div>
+
+      <div class="form-group">
+        {{ form.client_name.label }}
+        {{ form.client_name(placeholder="Acme Corp") }}
+        {% for e in form.client_name.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+      </div>
+
+      <div class="form-group">
+        {{ form.client_email.label }}
+        {{ form.client_email(placeholder="client@acmecorp.com") }}
+        <div class="form-hint">Used for notifications (future feature). Not required for the portal link.</div>
+        {% for e in form.client_email.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+      </div>
+
+      <div class="form-group">
+        {{ form.description.label }}
+        {{ form.description(placeholder="Brief description of the project scope (shown to client)") }}
+        {% for e in form.description.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div class="form-group">
+          {{ form.revision_limit.label }}
+          {{ form.revision_limit() }}
+          <div class="form-hint">How many revision rounds are included in your quote?</div>
+          {% for e in form.revision_limit.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          {{ form.extra_revision_price.label }}
+          {{ form.extra_revision_price() }}
+          <div class="form-hint">Price per extra round beyond the limit (set 0 to not charge).</div>
+          {% for e in form.extra_revision_price.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; margin-top:8px;">
+        Create project & get client link →
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}
